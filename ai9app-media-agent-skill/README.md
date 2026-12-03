@@ -1,6 +1,7 @@
 # AI9app Media Agent: browser-agent skill
 
 Lets a browser agent (Claude in Chrome, Claude's computer use, ChatGPT agent or Atlas) use the [AI9app AI Media Agent](https://ai9app.io/ai-media-agent) page for you. The agent can make AI images, videos, talking avatars, voice, dubbing and translations by clicking the page's own buttons.
+
 <img width="1183" height="748" alt="image" src="https://github.com/user-attachments/assets/cc57190b-1e46-43b4-9d2c-3796daab05c0" />
 
 What the agent does:
