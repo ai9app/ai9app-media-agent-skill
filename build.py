@@ -15,17 +15,26 @@ REFERENCE_ORDER = [
 ]
 
 
+def read_lf(path):
+    # A Windows clone may check files out with CRLF; skill loaders expect LF frontmatter.
+    return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+
+
 def build_zip():
     out = DIST / "ai9app-media-agent.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(SKILL.rglob("*")):
             if path.is_file():
-                z.write(path, (pathlib.Path(SKILL.name) / path.relative_to(SKILL)).as_posix())
+                arcname = (pathlib.Path(SKILL.name) / path.relative_to(SKILL)).as_posix()
+                info = zipfile.ZipInfo(arcname, date_time=(2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                z.writestr(info, read_lf(path).encode("utf-8"))
     return out
 
 
 def build_bundle():
-    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    skill = read_lf(SKILL / "SKILL.md")
     body = re.sub(r"\A---\n.*?\n---\n", "", skill, flags=re.S).strip()
     parts = [
         "# AI9app AI Media Agent: complete skill in one file\n\n"
@@ -34,10 +43,10 @@ def build_bundle():
         body,
     ]
     for name in REFERENCE_ORDER:
-        text = (SKILL / "references" / name).read_text(encoding="utf-8").strip()
+        text = read_lf(SKILL / "references" / name).strip()
         parts.append(f"<!-- references/{name} -->\n\n{text}")
     out = DIST / "ai9app-media-agent-full.md"
-    out.write_text("\n\n---\n\n".join(parts) + "\n", encoding="utf-8")
+    out.write_bytes(("\n\n---\n\n".join(parts) + "\n").encode("utf-8"))
     return out
 
 
